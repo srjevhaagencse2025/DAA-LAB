@@ -1,0 +1,156 @@
+import time
+import matplotlib.pyplot as plt
+
+
+# ---------------- Check Safe Position ----------------
+
+def is_safe(board, row, col):
+
+    for prev_row in range(row):
+
+        placed = board[prev_row]
+
+        # Same column
+        if placed == col:
+            return False
+
+        # Same diagonal
+        if abs(prev_row - row) == abs(placed - col):
+            return False
+
+    return True
+
+
+# ---------------- Solve N-Queens ----------------
+
+def solve_n_queens(n):
+
+    board = [-1] * n
+    solutions = []
+    backtrack_count = [0]
+
+    def backtrack(row):
+
+        if row == n:
+            solutions.append(board[:])
+            return
+
+        for col in range(n):
+
+            if is_safe(board, row, col):
+
+                board[row] = col
+
+                backtrack(row + 1)
+
+                board[row] = -1
+                backtrack_count[0] += 1
+
+    backtrack(0)
+
+    return solutions, backtrack_count[0]
+
+
+# ---------------- Display Chessboard ----------------
+
+def display_board(solution, n):
+
+    print("+" + "---+" * n)
+
+    for row in range(n):
+
+        print("|", end="")
+
+        for col in range(n):
+
+            if solution[row] == col:
+                print(" Q |", end="")
+            else:
+                print(" . |", end="")
+
+        print()
+        print("+" + "---+" * n)
+
+
+# ---------------- Performance Analysis ----------------
+
+def performance_analysis():
+
+    sizes = [4, 5, 6, 7, 8]
+
+    execution_times = []
+    solution_counts = []
+
+    print("\nPerformance Analysis")
+    print("-" * 55)
+    print("{:<10}{:<15}{:<20}".format(
+        "N",
+        "Solutions",
+        "Time (ms)"
+    ))
+    print("-" * 55)
+
+    for n in sizes:
+
+        start = time.perf_counter()
+
+        solutions, _ = solve_n_queens(n)
+
+        elapsed = (time.perf_counter() - start) * 1000
+
+        execution_times.append(elapsed)
+        solution_counts.append(len(solutions))
+
+        print("{:<10}{:<15}{:<20.6f}".format(
+            n,
+            len(solutions),
+            elapsed
+        ))
+
+    # ---------------- Execution Time Graph ----------------
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(
+        sizes,
+        execution_times,
+        marker='o',
+        linewidth=2,
+        label="Execution Time"
+    )
+
+    plt.title("N-Queens Performance")
+    plt.xlabel("Board Size (N)")
+    plt.ylabel("Execution Time (ms)")
+    plt.grid(True)
+    plt.legend()
+
+    plt.show()
+
+
+# ---------------- Main Program ----------------
+
+for n in [4, 8]:
+
+    solutions, backtracks = solve_n_queens(n)
+
+    print(f"\n{'='*40}")
+    print(f"{n}-Queens Problem")
+    print(f"{'='*40}")
+
+    print("Total Solutions :", len(solutions))
+    print("Backtracks      :", backtracks)
+
+    if n == 4:
+
+        print("\nAll Solutions:\n")
+
+        for i, sol in enumerate(solutions, 1):
+
+            print(f"Solution {i}: {sol}")
+
+            display_board(sol, n)
+
+# ---------------- Performance Analysis ----------------
+
+performance_analysis()

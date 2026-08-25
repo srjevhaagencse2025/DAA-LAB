@@ -1,0 +1,232 @@
+import time
+from itertools import permutations
+import matplotlib.pyplot as plt
+
+INF = float('inf')
+
+
+# ---------------- Matrix Reduction ----------------
+
+def reduce_matrix(mat):
+
+    n = len(mat)
+
+    m = [row[:] for row in mat]
+
+    cost = 0
+
+    # Row Reduction
+    for i in range(n):
+
+        row_min = min(m[i])
+
+        if row_min != INF:
+
+            cost += row_min
+
+            for j in range(n):
+
+                if m[i][j] != INF:
+                    m[i][j] -= row_min
+
+    # Column Reduction
+    for j in range(n):
+
+        col = [m[i][j] for i in range(n)]
+
+        col_min = min(col)
+
+        if col_min != INF:
+
+            cost += col_min
+
+            for i in range(n):
+
+                if m[i][j] != INF:
+                    m[i][j] -= col_min
+
+    return m, cost
+
+
+# ---------------- Brute Force TSP ----------------
+
+def tsp_brute_force(cost, n):
+
+    cities = list(range(1, n))
+
+    best_cost = INF
+    best_path = None
+
+    for perm in permutations(cities):
+
+        path = [0] + list(perm) + [0]
+
+        total_cost = 0
+
+        for i in range(n):
+
+            total_cost += cost[path[i]][path[i + 1]]
+
+        if total_cost < best_cost:
+
+            best_cost = total_cost
+            best_path = path
+
+    return best_path, best_cost
+
+
+# ---------------- Performance Analysis ----------------
+
+def performance_analysis():
+
+    sizes = [4, 5, 6, 7]
+
+    execution_times = []
+
+    print("\nPerformance Analysis")
+    print("-" * 40)
+    print("{:<15}{:<20}".format(
+        "Cities",
+        "Time (ms)"
+    ))
+    print("-" * 40)
+
+    for n in sizes:
+
+        cost = []
+
+        for i in range(n):
+
+            row = []
+
+            for j in range(n):
+
+                if i == j:
+                    row.append(INF)
+                else:
+                    row.append((i + j) % 20 + 1)
+
+            cost.append(row)
+
+        start = time.perf_counter()
+
+        tsp_brute_force(cost, n)
+
+        elapsed = (time.perf_counter() - start) * 1000
+
+        execution_times.append(elapsed)
+
+        print("{:<15}{:<20.6f}".format(
+            n,
+            elapsed
+        ))
+
+    # ---------------- Graph ----------------
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(
+        sizes,
+        execution_times,
+        marker='o',
+        linewidth=2,
+        label="TSP Brute Force"
+    )
+
+    plt.title("Travelling Salesman Problem Performance")
+    plt.xlabel("Number of Cities")
+    plt.ylabel("Execution Time (ms)")
+    plt.grid(True)
+    plt.legend()
+
+    plt.show()
+
+
+# ---------------- Main Program ----------------
+
+cost = [
+
+    [INF, 10, 8, 9, 7],
+    [10, INF, 10, 5, 6],
+    [8, 10, INF, 8, 9],
+    [9, 5, 8, INF, 6],
+    [7, 6, 9, 6, INF]
+
+]
+
+cities = ['A', 'B', 'C', 'D', 'E']
+
+n = len(cost)
+
+# Matrix Reduction
+
+reduced_matrix, reduction_cost = reduce_matrix(cost)
+
+print("Original Cost Matrix\n")
+
+print("     ", end="")
+
+for city in cities:
+    print(f"{city:>5}", end="")
+
+print()
+
+for i in range(n):
+
+    print(f"{cities[i]:>5}", end="")
+
+    for value in cost[i]:
+
+        if value == INF:
+            print(f"{'INF':>5}", end="")
+        else:
+            print(f"{value:>5}", end="")
+
+    print()
+
+print("\nReduced Matrix\n")
+
+print("     ", end="")
+
+for city in cities:
+    print(f"{city:>5}", end="")
+
+print()
+
+for i in range(n):
+
+    print(f"{cities[i]:>5}", end="")
+
+    for value in reduced_matrix[i]:
+
+        if value == INF:
+            print(f"{'INF':>5}", end="")
+        else:
+            print(f"{value:>5}", end="")
+
+    print()
+
+print("\nReduction Cost :", reduction_cost)
+
+# Brute Force Verification
+
+best_path, best_cost = tsp_brute_force(cost, n)
+
+print("\nOptimal Tour")
+
+print(" -> ".join(cities[i] for i in best_path))
+
+print("\nMinimum Cost :", best_cost)
+
+print("\nPath Verification")
+
+for i in range(n):
+
+    u = best_path[i]
+    v = best_path[i + 1]
+
+    print(f"{cities[u]} -> {cities[v]} : {cost[u][v]}")
+
+# Performance Analysis
+
+performance_analysis()

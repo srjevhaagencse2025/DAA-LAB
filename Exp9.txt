@@ -1,0 +1,219 @@
+import time
+import matplotlib.pyplot as plt
+
+
+# ---------------- First Fit ----------------
+
+def first_fit(items, capacity=1.0):
+
+    bins = []
+    bin_contents = []
+
+    for item in items:
+
+        placed = False
+
+        for i, space in enumerate(bins):
+
+            if space >= item:
+
+                bins[i] -= item
+                bin_contents[i].append(item)
+                placed = True
+                break
+
+        if not placed:
+
+            bins.append(capacity - item)
+            bin_contents.append([item])
+
+    return bin_contents
+
+
+# ---------------- First Fit Decreasing ----------------
+
+def first_fit_decreasing(items, capacity=1.0):
+
+    sorted_items = sorted(items, reverse=True)
+
+    return first_fit(sorted_items, capacity)
+
+
+# ---------------- Best Fit Decreasing ----------------
+
+def best_fit_decreasing(items, capacity=1.0):
+
+    sorted_items = sorted(items, reverse=True)
+
+    bins = []
+    bin_contents = []
+
+    for item in sorted_items:
+
+        best_idx = -1
+        best_space = float("inf")
+
+        for i, space in enumerate(bins):
+
+            if space >= item and space - item < best_space:
+
+                best_space = space - item
+                best_idx = i
+
+        if best_idx != -1:
+
+            bins[best_idx] -= item
+            bin_contents[best_idx].append(item)
+
+        else:
+
+            bins.append(capacity - item)
+            bin_contents.append([item])
+
+    return bin_contents
+
+
+# ---------------- Display Bins ----------------
+
+def display_bins(label, bins):
+
+    print(f"\n{label}")
+    print("-" * 40)
+
+    for i, b in enumerate(bins, 1):
+
+        used = sum(b)
+
+        print(f"Bin {i}: {b}   Used = {used:.1f}")
+
+
+# ---------------- Performance Analysis ----------------
+
+def performance_analysis():
+
+    sizes = [50, 100, 200, 500, 1000]
+
+    ff_times = []
+    ffd_times = []
+    bfd_times = []
+
+    print("\nPerformance Analysis")
+    print("-" * 70)
+    print("{:<10}{:<15}{:<15}{:<15}".format(
+        "Items",
+        "FF(ms)",
+        "FFD(ms)",
+        "BFD(ms)"
+    ))
+    print("-" * 70)
+
+    for size in sizes:
+
+        items = [((i % 9) + 1) / 10 for i in range(size)]
+
+        # ---------- First Fit ----------
+
+        start = time.perf_counter()
+
+        for _ in range(100):
+            first_fit(items)
+
+        ff_time = (time.perf_counter() - start) / 100 * 1000
+
+        # ---------- First Fit Decreasing ----------
+
+        start = time.perf_counter()
+
+        for _ in range(100):
+            first_fit_decreasing(items)
+
+        ffd_time = (time.perf_counter() - start) / 100 * 1000
+
+        # ---------- Best Fit Decreasing ----------
+
+        start = time.perf_counter()
+
+        for _ in range(100):
+            best_fit_decreasing(items)
+
+        bfd_time = (time.perf_counter() - start) / 100 * 1000
+
+        ff_times.append(ff_time)
+        ffd_times.append(ffd_time)
+        bfd_times.append(bfd_time)
+
+        print("{:<10}{:<15.6f}{:<15.6f}{:<15.6f}".format(
+            size,
+            ff_time,
+            ffd_time,
+            bfd_time
+        ))
+
+    # ---------------- Graph ----------------
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(
+        sizes,
+        ff_times,
+        marker='o',
+        linewidth=2,
+        label="First Fit"
+    )
+
+    plt.plot(
+        sizes,
+        ffd_times,
+        marker='s',
+        linewidth=2,
+        label="First Fit Decreasing"
+    )
+
+    plt.plot(
+        sizes,
+        bfd_times,
+        marker='^',
+        linewidth=2,
+        label="Best Fit Decreasing"
+    )
+
+    plt.title("Bin Packing Algorithm Performance")
+    plt.xlabel("Number of Items")
+    plt.ylabel("Execution Time (ms)")
+    plt.grid(True)
+    plt.legend()
+
+    plt.show()
+
+
+# ---------------- Main Program ----------------
+
+items = [0.5, 0.7, 0.3, 0.9, 0.2, 0.6, 0.8, 0.4, 0.1, 0.5]
+
+capacity = 1.0
+
+lower_bound = -(-sum(items) // capacity)
+
+print("Items :", items)
+print("Capacity :", capacity)
+print("Total Item Size :", sum(items))
+print("Lower Bound on Bins :", int(lower_bound))
+
+ff_bins = first_fit(items, capacity)
+ffd_bins = first_fit_decreasing(items, capacity)
+bfd_bins = best_fit_decreasing(items, capacity)
+
+display_bins("First Fit (FF)", ff_bins)
+display_bins("First Fit Decreasing (FFD)", ffd_bins)
+display_bins("Best Fit Decreasing (BFD)", bfd_bins)
+
+print("\nSummary")
+print("-" * 30)
+print("Lower Bound :", int(lower_bound))
+print("First Fit Bins :", len(ff_bins))
+print("First Fit Decreasing Bins :", len(ffd_bins))
+print("Best Fit Decreasing Bins :", len(bfd_bins))
+
+# ---------------- Performance Analysis ----------------
+
+performance_analysis()

@@ -1,0 +1,227 @@
+import random
+import time
+import sys
+import matplotlib.pyplot as plt
+
+sys.setrecursionlimit(20000)
+
+comparisons = 0
+
+
+# ---------------- Partition ----------------
+
+def partition(arr, low, high):
+
+    global comparisons
+
+    pivot = arr[high]
+
+    i = low - 1
+
+    for j in range(low, high):
+
+        comparisons += 1
+
+        if arr[j] <= pivot:
+
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+
+    return i + 1
+
+
+# ---------------- Deterministic Quick Sort ----------------
+
+def deterministic_quicksort(arr, low, high):
+
+    if low < high:
+
+        pi = partition(arr, low, high)
+
+        deterministic_quicksort(arr, low, pi - 1)
+        deterministic_quicksort(arr, pi + 1, high)
+
+
+# ---------------- Randomized Quick Sort ----------------
+
+def randomized_quicksort(arr, low, high):
+
+    if low < high:
+
+        rand_idx = random.randint(low, high)
+
+        arr[rand_idx], arr[high] = arr[high], arr[rand_idx]
+
+        pi = partition(arr, low, high)
+
+        randomized_quicksort(arr, low, pi - 1)
+        randomized_quicksort(arr, pi + 1, high)
+
+
+# ---------------- Run Test ----------------
+
+def run_test(sort_function, arr):
+
+    global comparisons
+
+    data = arr[:]
+
+    comparisons = 0
+
+    start = time.perf_counter()
+
+    sort_function(data, 0, len(data) - 1)
+
+    elapsed = (time.perf_counter() - start) * 1000
+
+    return comparisons, elapsed
+
+
+# ---------------- Performance Analysis ----------------
+
+def performance_analysis():
+
+    N = 5000
+
+    test_cases = {
+
+        "Random":
+            [random.randint(1, 100000) for _ in range(N)],
+
+        "Sorted":
+            list(range(N)),
+
+        "Reverse":
+            list(range(N, 0, -1)),
+
+        "Nearly Sorted":
+            list(range(N))
+    }
+
+    # Make Nearly Sorted array
+
+    ns = test_cases["Nearly Sorted"]
+
+    for _ in range(N // 20):
+
+        i = random.randint(0, N - 1)
+        j = random.randint(0, N - 1)
+
+        ns[i], ns[j] = ns[j], ns[i]
+
+    d_times = []
+    r_times = []
+
+    print("\nPerformance Comparison")
+    print("-" * 90)
+
+    print("{:<18}{:<15}{:<15}{:<20}{:<20}".format(
+        "Case",
+        "DQ Comp",
+        "RQ Comp",
+        "DQ Time(ms)",
+        "RQ Time(ms)"
+    ))
+
+    print("-" * 90)
+
+    labels = []
+
+    for case, arr in test_cases.items():
+
+        d_comp, d_time = run_test(deterministic_quicksort, arr)
+
+        r_comp, r_time = run_test(randomized_quicksort, arr)
+
+        labels.append(case)
+
+        d_times.append(d_time)
+        r_times.append(r_time)
+
+        print("{:<18}{:<15}{:<15}{:<20.4f}{:<20.4f}".format(
+            case,
+            d_comp,
+            r_comp,
+            d_time,
+            r_time
+        ))
+
+    # ---------------- Graph ----------------
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(
+        labels,
+        d_times,
+        marker='o',
+        linewidth=2,
+        label="Deterministic Quick Sort"
+    )
+
+    plt.plot(
+        labels,
+        r_times,
+        marker='s',
+        linewidth=2,
+        label="Randomized Quick Sort"
+    )
+
+    plt.title("Deterministic vs Randomized Quick Sort")
+    plt.xlabel("Test Cases")
+    plt.ylabel("Execution Time (ms)")
+    plt.grid(True)
+    plt.legend()
+
+    plt.show()
+
+
+# ---------------- Main Program ----------------
+
+arr = [25, 17, 31, 13, 2, 89, 54, 21, 7, 42]
+
+print("Original Array")
+print(arr)
+
+# Deterministic Quick Sort
+
+a1 = arr[:]
+
+comparisons = 0
+
+start = time.perf_counter()
+
+deterministic_quicksort(a1, 0, len(a1) - 1)
+
+d_time = (time.perf_counter() - start) * 1000
+
+d_comp = comparisons
+
+print("\nDeterministic Quick Sort")
+print("Sorted Array :", a1)
+print("Comparisons  :", d_comp)
+print("Time (ms)    : {:.4f}".format(d_time))
+
+# Randomized Quick Sort
+
+a2 = arr[:]
+
+comparisons = 0
+
+start = time.perf_counter()
+
+randomized_quicksort(a2, 0, len(a2) - 1)
+
+r_time = (time.perf_counter() - start) * 1000
+
+r_comp = comparisons
+
+print("\nRandomized Quick Sort")
+print("Sorted Array :", a2)
+print("Comparisons  :", r_comp)
+print("Time (ms)    : {:.4f}".format(r_time))
+
+# ---------------- Performance Analysis ----------------
+
+performance_analysis()
